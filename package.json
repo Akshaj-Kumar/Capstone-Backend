@@ -1,0 +1,23 @@
+{
+  "name": "pawhome-pet-adoption-portal",
+  "version": "1.0.0",
+  "description": "PawHome - MERN Stack Pet Adoption Portal with role-based access, adoption workflows, shelter analytics, and favorites",
+  "scripts": {
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "seed": "cd backend && npm run seed",
+    "start": "cd backend && npm start"
+  },
+  "keywords": [
+    "mern",
+    "pet-adoption",
+    "react",
+    "express",
+    "mongodb",
+    "mongoose",
+    "rbac"
+  ],
+  "author": "",
+  "license": "MIT"
+}
