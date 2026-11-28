@@ -20,8 +20,10 @@ const adminRoutes = require('./routes/adminRoutes');
 // Initialize app
 const app = express();
 
-// Connect to Database
-connectDB();
+// Connect to Database (skip auto-connect in test mode so tests manage their own DB)
+if (process.env.NODE_ENV !== 'test') {
+  connectDB();
+}
 
 // Middleware
 const allowedOrigins = [
@@ -56,12 +58,27 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // Health check endpoint
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  if (process.env.NODE_ENV !== 'test') {
+    await connectDB();
+  }
   res.status(200).json({
     success: true,
     message: 'PawHome Pet Adoption Portal API is running smoothly',
     timestamp: new Date().toISOString()
   });
+});
+
+// Ensure database connection on serverless cold starts
+app.use('/api', async (req, res, next) => {
+  if (process.env.NODE_ENV !== 'test') {
+    try {
+      await connectDB();
+    } catch (err) {
+      return next(err);
+    }
+  }
+  next();
 });
 
 // Mount Routes
@@ -80,9 +97,11 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-const server = app.listen(PORT, () => {
-  console.log(`PawHome API server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`PawHome API server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+  });
+}
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err) => {

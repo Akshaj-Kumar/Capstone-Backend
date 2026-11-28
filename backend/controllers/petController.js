@@ -50,10 +50,18 @@ const getAllPets = async (req, res, next) => {
     if (minAge !== undefined || maxAge !== undefined) {
       query.age = {};
       if (minAge !== undefined && minAge !== '') {
-        query.age.$gte = Number(minAge);
+        const parsedMin = Number(minAge);
+        if (Number.isNaN(parsedMin)) {
+          return next(new AppError('minAge must be a valid number', 400));
+        }
+        query.age.$gte = parsedMin;
       }
       if (maxAge !== undefined && maxAge !== '') {
-        query.age.$lte = Number(maxAge);
+        const parsedMax = Number(maxAge);
+        if (Number.isNaN(parsedMax)) {
+          return next(new AppError('maxAge must be a valid number', 400));
+        }
+        query.age.$lte = parsedMax;
       }
       // If neither min nor max was set, remove age filter
       if (Object.keys(query.age).length === 0) {
@@ -293,8 +301,11 @@ const deletePet = async (req, res, next) => {
     // Delete pet
     await Pet.findByIdAndDelete(pet._id);
 
-    // Clean up favourites referencing this pet
-    await Favourite.deleteMany({ pet: pet._id });
+    // Clean up favourites and applications referencing this pet
+    await Promise.all([
+      Favourite.deleteMany({ pet: pet._id }),
+      Application.deleteMany({ pet: pet._id })
+    ]);
 
     res.status(200).json({
       success: true,

@@ -1,17 +1,31 @@
 const mongoose = require('mongoose');
 
+let cachedPromise = null;
+
 const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/pawhome');
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`Error connecting to MongoDB: ${error.message}`);
-    // Instead of exiting immediately in development if mongo is not running yet,
-    // log helpful instructions
-    if (process.env.NODE_ENV === 'production') {
-      process.exit(1);
-    }
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
   }
+
+  if (!cachedPromise) {
+    const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/pawhome';
+    cachedPromise = mongoose
+      .connect(uri)
+      .then((conn) => {
+        console.log(`MongoDB Connected: ${conn.connection.host}`);
+        return conn.connection;
+      })
+      .catch((error) => {
+        cachedPromise = null;
+        console.error(`Error connecting to MongoDB: ${error.message}`);
+        if (process.env.NODE_ENV === 'production') {
+          throw error;
+        }
+        return null;
+      });
+  }
+
+  return cachedPromise;
 };
 
 module.exports = connectDB;

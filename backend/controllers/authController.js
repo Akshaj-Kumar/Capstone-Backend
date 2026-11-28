@@ -42,6 +42,7 @@ const register = async (req, res, next) => {
       message: 'Account registered successfully',
       data: {
         user: {
+          _id: user._id,
           id: user._id,
           name: user.name,
           email: user.email,
@@ -94,6 +95,7 @@ const login = async (req, res, next) => {
       message: 'Logged in successfully',
       data: {
         user: {
+          _id: user._id,
           id: user._id,
           name: user.name,
           email: user.email,

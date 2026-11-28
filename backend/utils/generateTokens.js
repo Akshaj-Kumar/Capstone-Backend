@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
 const generateAccessToken = (user) => {
@@ -17,7 +18,7 @@ const generateAccessToken = (user) => {
 
 const generateRefreshToken = (user) => {
   return jwt.sign(
-    { id: user._id },
+    { id: user._id, jti: crypto.randomUUID() },
     process.env.JWT_REFRESH_SECRET || 'pawhome_refresh_super_secret_jwt_key_2026_capstone',
     {
       expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d'

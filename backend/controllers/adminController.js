@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const Pet = require('../models/Pet');
 const Application = require('../models/Application');
+const Favourite = require('../models/Favourite');
 const { AppError } = require('../middleware/errorMiddleware');
 
 // @desc    Get all users with search and pagination
@@ -99,10 +100,20 @@ const deleteUser = async (req, res, next) => {
 
     await User.findByIdAndDelete(req.params.id);
 
-    // If shelter, also handle their pets
+    // Clean up associated records based on user role
     if (user.role === 'shelter') {
-      await Pet.deleteMany({ shelter: user._id });
-      await Application.deleteMany({ shelter: user._id });
+      const shelterPets = await Pet.find({ shelter: user._id }).select('_id');
+      const shelterPetIds = shelterPets.map((p) => p._id);
+      await Promise.all([
+        Pet.deleteMany({ shelter: user._id }),
+        Application.deleteMany({ shelter: user._id }),
+        Favourite.deleteMany({ pet: { $in: shelterPetIds } })
+      ]);
+    } else {
+      await Promise.all([
+        Application.deleteMany({ adopter: user._id }),
+        Favourite.deleteMany({ user: user._id })
+      ]);
     }
 
     res.status(200).json({
