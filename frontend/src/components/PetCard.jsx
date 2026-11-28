@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, MapPin, Syringe, Calendar, UserCheck } from 'lucide-react';
+import { Heart, MapPin, Syringe, Calendar } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import { favouritesApi } from '../services/api';
@@ -10,6 +10,10 @@ const PetCard = ({ pet, isInitiallyFavourited = false, onFavouriteToggle }) => {
   const [favourited, setFavourited] = useState(isInitiallyFavourited);
   const [favLoading, setFavLoading] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setFavourited(isInitiallyFavourited);
+  }, [isInitiallyFavourited]);
 
   const handleToggleFav = async (e) => {
     e.preventDefault();

@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, Heart, Sparkles, ShieldCheck, Home as HomeIcon, CheckCircle, ArrowRight } from 'lucide-react';
-import { petsApi } from '../services/api';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search, Heart, Sparkles, ShieldCheck, ArrowRight } from 'lucide-react';
+import { petsApi, favouritesApi } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import PetCard from '../components/PetCard';
 
 const Home = () => {
   const [featuredPets, setFeaturedPets] = useState([]);
+  const [userFavIds, setUserFavIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const { isAuthenticated, isAdopter } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchFeatured = async () => {
@@ -22,6 +26,20 @@ const Home = () => {
     };
     fetchFeatured();
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && isAdopter) {
+      favouritesApi
+        .getFavourites()
+        .then((res) => {
+          const ids = new Set((res.data.favourites || []).map((f) => f.pet?._id || f.pet));
+          setUserFavIds(ids);
+        })
+        .catch(() => {});
+    } else {
+      setUserFavIds(new Set());
+    }
+  }, [isAuthenticated, isAdopter]);
 
   const speciesCategories = [
     { name: 'Dogs', icon: '🐶', slug: 'dog', count: 'Loving & Loyal' },
@@ -51,7 +69,8 @@ const Home = () => {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                window.location.href = `/pets?search=${encodeURIComponent(searchQuery)}`;
+                const trimmed = searchQuery.trim();
+                navigate(trimmed ? `/pets?search=${encodeURIComponent(trimmed)}` : '/pets');
               }}
               className="hero-search-box"
             >
@@ -150,7 +169,11 @@ const Home = () => {
           ) : featuredPets.length > 0 ? (
             <div className="pets-grid">
               {featuredPets.map((pet) => (
-                <PetCard key={pet._id} pet={pet} />
+                <PetCard
+                  key={pet._id}
+                  pet={pet}
+                  isInitiallyFavourited={userFavIds.has(pet._id)}
+                />
               ))}
             </div>
           ) : (

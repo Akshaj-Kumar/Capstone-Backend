@@ -42,7 +42,12 @@ const PetDetails = () => {
       setExistingApplication(res.data.existingApplication || null);
 
       // Auto-open application modal if ?action=apply is in URL
-      if (searchParams.get('action') === 'apply' && isAdopter && !res.data.existingApplication) {
+      if (
+        searchParams.get('action') === 'apply' &&
+        isAdopter &&
+        res.data.pet?.status === 'available' &&
+        !res.data.existingApplication
+      ) {
         setIsModalOpen(true);
       }
     } catch (err) {

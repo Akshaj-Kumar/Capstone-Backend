@@ -3,16 +3,19 @@ import { adminApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
   ShieldAlert,
-  Users,
-  Building,
-  PawPrint,
   TrendingUp,
   Search,
   Trash2,
   CheckCircle,
   AlertCircle,
-  PieChart
+  PieChart,
+  Calendar
 } from 'lucide-react';
+
+const MONTH_NAMES = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
 
 const AdminDashboard = () => {
   const { user } = useAuth();
@@ -132,6 +135,88 @@ const AdminDashboard = () => {
           </div>
         )}
 
+        {/* Platform-Wide Aggregation Analytics */}
+        {stats && (
+          <div className="analytics-grid" style={{ marginBottom: '2rem' }}>
+            <div className="analytics-card">
+              <div className="analytics-card-header">
+                <div className="analytics-icon-wrap bg-primary-light">
+                  <TrendingUp size={20} className="text-primary" />
+                </div>
+                <div>
+                  <h3>Platform Adoptions Per Month</h3>
+                  <p className="text-muted">Aggregated approved adoptions across all shelters</p>
+                </div>
+              </div>
+              <div className="chart-container">
+                {stats.monthlyAdoptions && stats.monthlyAdoptions.length > 0 ? (
+                  <div className="month-bar-chart">
+                    {stats.monthlyAdoptions.map((item, idx) => {
+                      const monthLabel = `${MONTH_NAMES[item.month - 1]} '${String(item.year).slice(2)}`;
+                      const maxVal = Math.max(...stats.monthlyAdoptions.map((m) => m.adoptions), 5);
+                      const heightPct = Math.max(15, Math.min(100, (item.adoptions / maxVal) * 100));
+                      return (
+                        <div key={idx} className="chart-bar-column">
+                          <span className="bar-count-tag">{item.adoptions}</span>
+                          <div className="chart-bar-wrap">
+                            <div className="chart-bar-fill" style={{ height: `${heightPct}%` }}></div>
+                          </div>
+                          <span className="bar-month-label">{monthLabel}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="chart-empty-state">
+                    <Calendar size={32} className="text-muted" />
+                    <p>No finalized adoptions recorded platform-wide yet.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="analytics-card">
+              <div className="analytics-card-header">
+                <div className="analytics-icon-wrap bg-success-light">
+                  <PieChart size={20} className="text-success" />
+                </div>
+                <div>
+                  <h3>Platform Pets by Species</h3>
+                  <p className="text-muted">Aggregated distribution of all listed pets by species</p>
+                </div>
+              </div>
+              <div className="species-breakdown-wrap">
+                {stats.speciesDistribution && stats.speciesDistribution.length > 0 ? (
+                  <div className="species-bars-list">
+                    {stats.speciesDistribution.map((item) => {
+                      const total = stats.summary?.totalPets || 1;
+                      const pct = Math.round((item.count / total) * 100);
+                      return (
+                        <div key={item.species} className="species-progress-row">
+                          <div className="species-row-top">
+                            <span className="species-row-name capitalize">{item.species}</span>
+                            <span className="species-row-count">
+                              <strong>{item.count}</strong> ({pct}%)
+                            </span>
+                          </div>
+                          <div className="progress-track">
+                            <div
+                              className={`progress-bar species-${item.species}`}
+                              style={{ width: `${pct}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-muted">No pets listed on the platform yet.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* User Management Section */}
         <div className="admin-section-box">
           <div className="table-controls-bar">
@@ -200,7 +285,7 @@ const AdminDashboard = () => {
                           value={u.role}
                           onChange={(e) => handleRoleChange(u._id, e.target.value)}
                           className="role-change-select"
-                          disabled={u._id === user?._id}
+                          disabled={u._id === (user?._id || user?.id)}
                         >
                           <option value="adopter">Adopter</option>
                           <option value="shelter">Shelter</option>
@@ -209,7 +294,7 @@ const AdminDashboard = () => {
                       </td>
                       <td>{new Date(u.createdAt).toLocaleDateString()}</td>
                       <td>
-                        {u._id !== user?._id && (
+                        {u._id !== (user?._id || user?.id) && (
                           <button
                             onClick={() => handleDeleteUser(u._id, u.name)}
                             className="btn-icon-action text-danger"

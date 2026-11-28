@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ShieldAlert } from 'lucide-react';
 
@@ -32,9 +32,9 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
           <p className="text-muted">
             Required role(s): {allowedRoles.join(' or ')}.
           </p>
-          <a href="/" className="btn btn-primary" style={{ marginTop: '1rem' }}>
+          <Link to="/" className="btn btn-primary" style={{ marginTop: '1rem' }}>
             Return to Homepage
-          </a>
+          </Link>
         </div>
       </div>
     );

@@ -13,7 +13,13 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || null;
+  const fromState = location.state?.from;
+  const from =
+    typeof fromState === 'string'
+      ? fromState
+      : fromState?.pathname
+      ? `${fromState.pathname}${fromState.search || ''}`
+      : null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
