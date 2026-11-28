@@ -36,17 +36,18 @@ npm run install:all
 *(Or install manually in each folder: `cd backend && npm install`, then `cd ../frontend && npm install`)*
 
 ### 3. Configure Environment Variables
-- In `backend/.env` (already created from `.env.example`):
-```env
-PORT=5000
-NODE_ENV=development
-MONGO_URI=mongodb://127.0.0.1:27017/pawhome
-JWT_ACCESS_SECRET=pawhome_access_super_secret_jwt_key_2026_capstone
-JWT_ACCESS_EXPIRES_IN=15m
-JWT_REFRESH_SECRET=pawhome_refresh_super_secret_jwt_key_2026_capstone
-JWT_REFRESH_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-```
+Create `backend/.env` from `backend/.env.example` (`.env` is gitignored and never committed to Git):
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `PORT` | Express server port | `5000` |
+| `NODE_ENV` | Runtime environment (`development` / `production`) | `development` |
+| `MONGO_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/pawhome` |
+| `JWT_ACCESS_SECRET` | Secret key for signing JWT access tokens | `<strong-random-secret>` |
+| `JWT_ACCESS_EXPIRES_IN` | Access token lifetime | `15m` |
+| `JWT_REFRESH_SECRET` | Secret key for signing JWT refresh tokens | `<strong-random-secret>` |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh token lifetime | `7d` |
+| `CLIENT_URL` | Frontend origin allowed by CORS | `http://localhost:5173` |
 
 ### 4. Seed Demo Data
 Populate the database with realistic animals, shelters, adopters, applications, and monthly adoption analytics:
@@ -94,7 +95,19 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
 ---
 
-## 🗄️ Database Architecture & Schemas
+## 🗄️ Database Architecture, Schemas & ER Diagram
+
+> Full ER diagram & index reference: [`docs/ER_DIAGRAM.md`](docs/ER_DIAGRAM.md)
+
+```mermaid
+erDiagram
+    USER ||--o{ PET : "lists (shelter)"
+    USER ||--o{ APPLICATION : "submits (adopter)"
+    USER ||--o{ APPLICATION : "reviews (shelter)"
+    USER ||--o{ FAVOURITE : "saves"
+    PET ||--o{ APPLICATION : "receives"
+    PET ||--o{ FAVOURITE : "bookmarked_in"
+```
 
 ### 1. `User` Collection
 - `name` (String, required, min: 2, max: 60)
@@ -231,16 +244,14 @@ The root directory contains **`PawHome.postman_collection.json`**:
 
 ## 🧪 Testing and Verification
 
-To verify full installation and dependency resolution:
+To verify full installation, API integration tests, and production frontend build:
 ```bash
-# In backend
+# 1. Run backend API integration tests (requires MongoDB running locally)
 cd backend
-npm install
-npm test # or npm run dev
+npm test
 
-# In frontend
-cd frontend
-npm install
+# 2. Build React frontend for production
+cd ../frontend
 npm run build
 ```
-Both the backend and frontend are production-ready, cleanly separated, and strictly meet every single mandatory instruction.
+Both the backend and frontend are cleanly separated and fulfill every mandatory capstone requirement and deliverable.
